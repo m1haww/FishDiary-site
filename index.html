@@ -1,0 +1,1033 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Fish Diary — Every catch. Every trip. Offline.</title>
+<meta name="description" content="An angler's diary. Log catches and trips, browse a curated bait and species catalogue, and watch your season take shape in a moody, offline-first almanac.">
+<style>
+  :root{
+    --deep:#0E2A47;
+    --deep-2:#0A1B2E;
+    --mid:#1E4A7A;
+    --mid-2:#2A5E95;
+    --sky:#8ECFF2;
+    --mist:#DCEEF9;
+    --hook:#F4C542;
+    --hook-deep:#C89A22;
+    --off:#F0F6FB;
+    --ink:#0A1B2E;
+    --ink-soft:#7fa0c2;
+    --line:rgba(142,207,242,.16);
+    --card:#132F4E;
+    --card-2:#17385C;
+    --lantern:#FFF6DE;
+    --lantern-2:#F6E7B8;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{
+    background:var(--deep);
+    color:var(--off);
+    font-family:"Iowan Old Style","Palatino","Georgia",serif;
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+  }
+  a{color:var(--sky);text-decoration:none;}
+  .wrap{max-width:1160px;margin:0 auto;padding:0 22px;}
+
+  /* wave line bg (pure CSS) */
+  .wave-bg{
+    background-image:
+      radial-gradient(circle at 20px 20px, rgba(142,207,242,.06) 1.5px, transparent 2px),
+      radial-gradient(circle at 60px 40px, rgba(142,207,242,.05) 1px, transparent 1.5px),
+      radial-gradient(circle at 100px 20px, rgba(142,207,242,.04) 1.2px, transparent 2px);
+    background-size:130px 60px;
+    background-repeat:repeat;
+  }
+  .ripple-bg{
+    background-image:
+      repeating-linear-gradient(180deg,
+        transparent 0 22px,
+        rgba(142,207,242,.05) 22px 23px,
+        transparent 23px 44px);
+  }
+
+  /* ====== NAV ====== */
+  nav{
+    position:sticky;top:0;z-index:40;
+    background:linear-gradient(180deg,rgba(10,27,46,.92),rgba(14,42,71,.78));
+    backdrop-filter:blur(12px);
+    -webkit-backdrop-filter:blur(12px);
+    border-bottom:1px solid var(--line);
+  }
+  .navbar{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:14px 22px;max-width:1160px;margin:0 auto;
+  }
+  .brand{display:flex;align-items:center;gap:12px;font-weight:600;font-size:18px;color:var(--off);letter-spacing:.6px;font-family:"Iowan Old Style","Palatino","Georgia",serif;}
+  .brand-logo{width:42px;height:42px;border-radius:12px;object-fit:cover;box-shadow:0 6px 18px rgba(0,0,0,.5),inset 0 0 0 1px rgba(142,207,242,.35);}
+  .brand .b-word{display:flex;flex-direction:column;line-height:1;}
+  .brand .b-word .b-top{font-size:17px;letter-spacing:1.4px;text-transform:uppercase;color:var(--off);}
+  .brand .b-word .b-sub{font-size:9px;letter-spacing:3px;color:var(--hook);margin-top:3px;text-transform:uppercase;}
+  .navlinks a{
+    margin-left:28px;color:var(--ink-soft);font-size:13px;font-weight:600;letter-spacing:2px;text-transform:uppercase;
+    font-family:"Trebuchet MS","Segoe UI",system-ui,sans-serif;
+  }
+  .navlinks a:hover{color:var(--hook);}
+  @media(max-width:720px){.navlinks a{margin-left:16px;font-size:11px;letter-spacing:1.5px;}}
+  @media(max-width:480px){.navlinks a{margin-left:12px;font-size:10px;}}
+
+  /* ====== HERO ====== */
+  .hero{
+    position:relative;overflow:hidden;
+    background:
+      radial-gradient(ellipse at 80% 15%, rgba(30,74,122,.65), transparent 55%),
+      radial-gradient(ellipse at 10% 90%, rgba(244,197,66,.10), transparent 55%),
+      linear-gradient(180deg,var(--deep) 0%,var(--deep-2) 100%);
+    padding:80px 0 110px;
+  }
+  /* faint horizon */
+  .hero::before{
+    content:"";position:absolute;left:0;right:0;top:38%;height:1px;
+    background:linear-gradient(90deg,transparent,rgba(142,207,242,.25),transparent);
+    z-index:0;
+  }
+  /* bubbles */
+  .bubble{
+    position:absolute;border-radius:50%;background:rgba(142,207,242,.08);
+    border:1px solid rgba(142,207,242,.15);z-index:0;
+  }
+  .b1{width:14px;height:14px;left:8%;top:22%;}
+  .b2{width:8px;height:8px;left:18%;top:60%;}
+  .b3{width:22px;height:22px;left:34%;top:78%;}
+  .b4{width:10px;height:10px;right:12%;top:14%;}
+  .b5{width:6px;height:6px;right:26%;top:82%;}
+  .hero-grid{
+    position:relative;z-index:2;
+    display:grid;grid-template-columns:1.05fr 1fr;gap:56px;align-items:center;
+  }
+  @media(max-width:900px){.hero-grid{grid-template-columns:1fr;gap:56px;}}
+  .eyebrow{
+    display:inline-flex;align-items:center;gap:10px;
+    font-size:10px;letter-spacing:4px;color:var(--hook);text-transform:uppercase;
+    background:rgba(244,197,66,.10);padding:8px 16px;border-radius:999px;font-weight:700;
+    margin-bottom:22px;border:1px solid rgba(244,197,66,.25);
+    font-family:"Trebuchet MS","Segoe UI",system-ui,sans-serif;
+  }
+  .eyebrow::before{
+    content:"";width:8px;height:8px;border-radius:50%;background:var(--hook);
+    box-shadow:0 0 12px rgba(244,197,66,.7);
+  }
+  h1{
+    font-size:clamp(38px,6.6vw,64px);line-height:1.02;letter-spacing:-1px;color:var(--off);
+    margin-bottom:24px;font-weight:600;
+  }
+  h1 em{font-style:italic;color:var(--hook);}
+  h1 .under{
+    display:inline-block;position:relative;color:var(--off);
+  }
+  h1 .under::after{
+    content:"";position:absolute;left:-2px;right:-2px;bottom:2px;height:10px;
+    background:linear-gradient(90deg,rgba(244,197,66,.55),rgba(244,197,66,.15));
+    border-radius:8px;z-index:-1;
+  }
+  .lead{
+    max-width:520px;color:var(--ink-soft);font-size:17px;margin-bottom:32px;
+    font-family:"Trebuchet MS","Segoe UI",system-ui,sans-serif;line-height:1.7;
+  }
+  .cta-row{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:38px;}
+  .cta{
+    display:inline-flex;align-items:center;gap:12px;
+    padding:15px 26px;border-radius:14px;font-weight:700;font-size:13px;letter-spacing:2px;text-transform:uppercase;
+    color:var(--deep-2);background:var(--hook);
+    box-shadow:0 10px 26px rgba(244,197,66,.30),inset 0 -3px 0 rgba(0,0,0,.12);
+    transition:transform .12s,box-shadow .12s;
+    font-family:"Trebuchet MS","Segoe UI",system-ui,sans-serif;
+  }
+  .cta:hover{transform:translateY(-2px);box-shadow:0 14px 32px rgba(244,197,66,.42);}
+  .cta.ghost{
+    background:transparent;color:var(--off);
+    border:1px solid rgba(142,207,242,.35);
+    box-shadow:none;
+  }
+  .cta.ghost:hover{background:rgba(142,207,242,.08);border-color:var(--sky);}
+  .cta .arrow{
+    width:20px;height:20px;border-radius:50%;background:rgba(10,27,46,.15);
+    display:inline-flex;align-items:center;justify-content:center;font-size:12px;color:var(--deep-2);
+  }
+  .stat-row{
+    display:flex;gap:12px;flex-wrap:wrap;
+  }
+  .stat{
+    background:rgba(19,47,78,.65);border-radius:12px;padding:12px 18px;min-width:130px;
+    box-shadow:inset 0 0 0 1px var(--line);
+    backdrop-filter:blur(6px);
+  }
+  .stat .k{font-size:10px;letter-spacing:2.5px;color:var(--ink-soft);text-transform:uppercase;font-weight:700;font-family:"Trebuchet MS","Segoe UI",system-ui,sans-serif;}
+  .stat .v{font-size:22px;font-weight:700;color:var(--hook);margin-top:4px;font-family:"Trebuchet MS","Segoe UI",system-ui,sans-serif;}
+
+  /* ====== HERO ILLUSTRATION: catch log card (lantern-lit on dark) ====== */
+  .catch-stage{
+    position:relative;min-height:540px;display:flex;justify-content:center;align-items:center;
+  }
+  .glow{
+    position:absolute;width:400px;height:400px;border-radius:50%;
+    background:radial-gradient(circle,rgba(244,197,66,.22),transparent 65%);
+    filter:blur(24px);z-index:0;
+  }
+  /* main lantern-lit catch card */
+  .catch-card{
+    position:relative;z-index:2;
+    width:min(340px,90%);
+    background:linear-gradient(180deg,var(--lantern) 0%,var(--lantern-2) 100%);
+    color:var(--deep-2);
+    border-radius:20px;
+    padding:22px 22px 26px;
+    box-shadow:
+      0 30px 60px rgba(0,0,0,.55),
+      0 10px 20px rgba(244,197,66,.18),
+      inset 0 0 0 1px rgba(244,197,66,.35);
+    transform:rotate(-1.5deg);
+  }
+  .catch-card::before{
+    /* left rail */
+    content:"";position:absolute;left:12px;top:14px;bottom:14px;width:0;
+    border-left:2px dashed rgba(14,42,71,.20);
+  }
+  .cc-head{
+    display:flex;justify-content:space-between;align-items:center;
+    padding-left:16px;margin-bottom:14px;
+  }
+  .cc-head .day{font-size:11px;letter-spacing:2px;color:rgba(14,42,71,.55);font-weight:700;text-transform:uppercase;font-family:"Trebuchet MS","Segoe UI",system-ui,sans-serif;}
+  .cc-head .chip{
+    display:inline-flex;align-items:center;gap:6px;
+    background:var(--deep);color:var(--hook);
+    padding:5px 11px;border-radius:999px;font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;
+    font-family:"Trebuchet MS","Segoe UI",system-ui,sans-serif;
+  }
+  .cc-head .chip::before{
+    content:"";width:6px;height:6px;border-radius:50%;background:var(--hook);
+  }
+  .cc-species{
+    padding-left:16px;font-size:26px;color:var(--deep-2);margin-bottom:2px;font-weight:600;letter-spacing:-.3px;
+  }
+  .cc-latin{
+    padding-left:16px;color:rgba(14,42,71,.55);font-size:12px;margin-bottom:18px;font-style:italic;
+  }
+  /* fish silhouette */
+  .cc-fish{
+    position:relative;margin:0 16px 18px;height:64px;
+    background:linear-gradient(90deg,rgba(30,74,122,.10),rgba(30,74,122,.02));
+    border-radius:12px;overflow:hidden;
+  }
+  .cc-fish::before{
+    /* body */
+    content:"";position:absolute;left:30px;top:50%;transform:translateY(-50%);
+    width:130px;height:36px;
+    background:linear-gradient(180deg,var(--mid) 0%,var(--deep) 100%);
+    border-radius:50% 30% 30% 50% / 60% 50% 50% 60%;
+    box-shadow:inset -6px -3px 0 rgba(0,0,0,.18);
+  }
+  .cc-fish::after{
+    /* tail */
+    content:"";position:absolute;left:155px;top:50%;transform:translateY(-50%);
+    width:0;height:0;
+    border-top:22px solid transparent;
+    border-bottom:22px solid transparent;
+    border-left:26px solid var(--deep);
+  }
+  .cc-eye{
+    position:absolute;left:52px;top:50%;transform:translateY(-70%);
+    width:6px;height:6px;border-radius:50%;background:var(--lantern);
+    box-shadow:0 0 0 2px var(--deep-2);z-index:2;
+  }
+  .cc-hook{
+    position:absolute;right:22px;top:8px;
+    width:22px;height:34px;
+    border:3px solid var(--hook-deep);
+    border-top:none;border-right:none;
+    border-radius:0 0 0 22px;
+    transform:rotate(-14deg);
+    z-index:3;
+  }
+  .cc-hook::before{
+    content:"";position:absolute;top:-16px;left:12px;width:2px;height:18px;
+    background:var(--hook-deep);border-radius:2px;
+  }
+  .cc-stats{
+    display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;
+    padding:0 16px;margin-bottom:16px;
+  }
+  .cc-st{
+    background:rgba(14,42,71,.06);border-radius:10px;padding:10px 10px;
+    border:1px solid rgba(14,42,71,.08);
+  }
+  .cc-st .k{font-size:9px;letter-spacing:2px;color:rgba(14,42,71,.55);text-transform:uppercase;font-weight:700;font-family:"Trebuchet MS","Segoe UI",system-ui,sans-serif;}
+  .cc-st .v{font-size:15px;color:var(--deep-2);font-weight:700;margin-top:2px;font-family:"Trebuchet MS","Segoe UI",system-ui,sans-serif;}
+  .cc-meta{
+    padding:0 16px;display:flex;justify-content:space-between;align-items:center;
+    border-top:1px dashed rgba(14,42,71,.18);padding-top:12px;
+  }
+  .cc-meta .loc{
+    display:flex;align-items:center;gap:8px;
+    font-size:12px;color:rgba(14,42,71,.75);font-weight:600;
+    font-family:"Trebuchet MS","Segoe UI",system-ui,sans-serif;
+  }
+  .cc-meta .loc::before{
+    content:"";width:8px;height:12px;background:var(--mid);
+    border-radius:50% 50% 50% 50% / 55% 55% 45% 45%;
+    box-shadow:inset 0 -2px 0 rgba(0,0,0,.2);
+  }
+  .cc-meta .row-ico{display:flex;gap:6px;}
+  .cc-meta .row-ico span{
+    width:22px;height:22px;border-radius:6px;background:rgba(14,42,71,.08);
+    display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--deep);
+  }
+
+  /* floating trend card */
+  .float-card{
+    position:absolute;background:var(--card);border-radius:14px;padding:14px 16px;
+    box-shadow:0 20px 40px rgba(0,0,0,.5),inset 0 0 0 1px var(--line);
+    z-index:3;color:var(--off);
+    font-family:"Trebuchet MS","Segoe UI",system-ui,sans-serif;
+  }
+  .float-card.trend{
+    left:-14px;bottom:36px;width:210px;transform:rotate(-4deg);
+  }
+  .float-card.trend .k{font-size:10px;letter-spacing:2px;color:var(--ink-soft);text-transform:uppercase;font-weight:700;}
+  .float-card.trend .v{font-size:22px;color:var(--hook);font-weight:700;margin-bottom:8px;}
+  .float-card.trend .v span{font-size:11px;color:var(--sky);font-weight:700;margin-left:6px;letter-spacing:1px;}
+  .spark-bars{display:flex;align-items:flex-end;gap:4px;height:34px;}
+  .spark-bars span{
+    flex:1;background:linear-gradient(180deg,var(--sky),var(--mid));
+    border-radius:3px;
+  }
+  .float-card.bait{
+    right:-24px;top:24px;width:190px;transform:rotate(4deg);
+    background:var(--mid);color:var(--off);
+  }
+  .float-card.bait .lbl{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--hook);font-weight:700;}
+  .float-card.bait .tx{font-size:13px;line-height:1.45;margin-top:8px;color:var(--mist);}
+  @media(max-width:900px){
+    .float-card.trend{left:0;bottom:20px;}
+    .float-card.bait{right:0;top:0;}
+  }
+  @media(max-width:520px){
+    .float-card.trend,.float-card.bait{display:none;}
+  }
+
+  /* ====== SECTION SHARED ====== */
+  section{padding:88px 0;position:relative;}
+  .kicker{
+    display:inline-block;font-size:10px;letter-spacing:4px;color:var(--hook);
+    background:rgba(244,197,66,.10);padding:7px 14px;border-radius:999px;font-weight:700;
+    text-transform:uppercase;margin-bottom:18px;border:1px solid rgba(244,197,66,.22);
+    font-family:"Trebuchet MS","Segoe UI",system-ui,sans-serif;
+  }
+  h2{
+    font-size:clamp(28px,4.4vw,44px);line-height:1.15;letter-spacing:-.5px;color:var(--off);
+    margin-bottom:14px;font-weight:600;max-width:640px;
+  }
+  h2 em{color:var(--hook);font-style:italic;}
+  .section-lead{color:var(--ink-soft);font-size:16px;max-width:600px;margin-bottom:48px;font-family:"Trebuchet MS","Segoe UI",system-ui,sans-serif;line-height:1.7;}
+
+  /* ====== FEATURES ====== */
+  .features{background:linear-gradient(180deg,var(--deep-2) 0%,var(--deep) 100%);}
+  .feat-grid{
+    display:grid;grid-template-columns:repeat(3,1fr);gap:20px;
+  }
+  @media(max-width:900px){.feat-grid{grid-template-columns:repeat(2,1fr);}}
+  @media(max-width:560px){.feat-grid{grid-template-columns:1fr;}}
+  .feat{
+    background:var(--card);border-radius:18px;padding:26px 24px;
+    border:1px solid var(--line);
+    box-shadow:0 10px 22px rgba(0,0,0,.35);
+    position:relative;overflow:hidden;
+    transition:transform .18s, box-shadow .18s, border-color .18s;
+  }
+  .feat:hover{transform:translateY(-4px);border-color:rgba(244,197,66,.35);box-shadow:0 20px 32px rgba(0,0,0,.5);}
+  .feat::after{
+    content:"";position:absolute;top:0;left:0;right:0;height:2px;
+    background:linear-gradient(90deg,transparent,rgba(244,197,66,.5),transparent);
+    opacity:0;transition:opacity .2s;
+  }
+  .feat:hover::after{opacity:1;}
+  .feat .ficon{
+    width:56px;height:56px;border-radius:16px;
+    display:flex;align-items:center;justify-content:center;
+    margin-bottom:18px;position:relative;
+    background:rgba(142,207,242,.08);border:1px solid var(--line);
+  }
+  /* CSS-only nautical icons */
+  .ic-hook{
+    width:24px;height:32px;
+    border:3px solid var(--hook);border-top:none;border-right:none;
+    border-radius:0 0 0 20px;position:relative;
+  }
+  .ic-hook::before{
+    content:"";position:absolute;top:-14px;left:11px;width:2px;height:16px;background:var(--hook);border-radius:2px;
+  }
+  .ic-rod{
+    width:32px;height:32px;position:relative;
+  }
+  .ic-rod::before{
+    /* pole */
+    content:"";position:absolute;left:2px;top:26px;width:30px;height:2px;
+    background:linear-gradient(90deg,var(--hook) 0%,var(--sky) 100%);
+    transform:rotate(-30deg);transform-origin:left bottom;border-radius:2px;
+  }
+  .ic-rod::after{
+    /* line */
+    content:"";position:absolute;left:26px;top:0;width:1px;height:28px;
+    background:var(--mist);
+  }
+  .ic-tackle{
+    width:30px;height:22px;background:var(--sky);border-radius:4px;position:relative;
+  }
+  .ic-tackle::before{
+    content:"";position:absolute;left:-3px;right:-3px;top:-4px;height:6px;
+    background:var(--mid);border-radius:3px;
+  }
+  .ic-tackle::after{
+    content:"";position:absolute;left:50%;top:2px;transform:translateX(-50%);
+    width:6px;height:6px;background:var(--hook);border-radius:50%;
+  }
+  .ic-fish{
+    width:32px;height:16px;background:var(--sky);
+    border-radius:50% 30% 30% 50% / 60% 50% 50% 60%;position:relative;
+  }
+  .ic-fish::before{
+    /* tail */
+    content:"";position:absolute;right:-10px;top:50%;transform:translateY(-50%);
+    width:0;height:0;
+    border-top:9px solid transparent;
+    border-bottom:9px solid transparent;
+    border-left:10px solid var(--sky);
+  }
+  .ic-fish::after{
+    content:"";position:absolute;left:5px;top:4px;
+    width:4px;height:4px;border-radius:50%;background:var(--deep-2);
+  }
+  .ic-chart{
+    width:32px;height:22px;position:relative;
+    display:flex;align-items:flex-end;justify-content:space-between;
+  }
+  .ic-chart::before,.ic-chart::after,.ic-chart span{
+    display:block;background:var(--hook);border-radius:2px;width:5px;
+  }
+  .ic-chart::before{content:"";height:8px;}
+  .ic-chart span{height:16px;background:var(--sky);}
+  .ic-chart::after{content:"";height:22px;}
+  .ic-waves{
+    width:34px;height:20px;position:relative;
+  }
+  .ic-waves::before,.ic-waves::after{
+    content:"";position:absolute;left:0;right:0;height:3px;border-radius:3px;
+    background:linear-gradient(90deg,var(--sky),var(--mist),var(--sky));
+  }
+  .ic-waves::before{
+    top:2px;
+    mask:radial-gradient(circle at 6px 6px,transparent 4px,#000 5px);
+    -webkit-mask:radial-gradient(circle at 6px 6px,transparent 4px,#000 5px);
+  }
+  .ic-waves::after{top:12px;}
+  .feat h3{
+    font-size:19px;color:var(--off);margin-bottom:8px;font-weight:600;letter-spacing:-.2px;
+  }
+  .feat p{font-size:14px;color:var(--ink-soft);font-family:"Trebuchet MS","Segoe UI",system-ui,sans-serif;line-height:1.6;}
+
+  /* ====== SPECIES ====== */
+  .species{
+    background:linear-gradient(180deg,var(--deep) 0%,var(--deep-2) 100%);
+    position:relative;overflow:hidden;
+  }
+  .species::before{
+    content:"";position:absolute;inset:0;pointer-events:none;opacity:.5;
+    background-image:
+      repeating-linear-gradient(180deg,
+        transparent 0 26px,
+        rgba(142,207,242,.04) 26px 27px,
+        transparent 27px 52px);
+  }
+  .species-inner{position:relative;z-index:1;}
+  .sp-grid{
+    display:grid;grid-template-columns:repeat(4,1fr);gap:18px;
+  }
+  @media(max-width:900px){.sp-grid{grid-template-columns:repeat(2,1fr);}}
+  @media(max-width:520px){.sp-grid{grid-template-columns:1fr;}}
+  .sp-card{
+    background:linear-gradient(180deg,var(--lantern) 0%,var(--lantern-2) 100%);
+    color:var(--deep-2);
+    border-radius:16px;padding:22px 20px;
+    position:relative;overflow:hidden;
+    box-shadow:0 15px 30px rgba(0,0,0,.4),inset 0 0 0 1px rgba(244,197,66,.25);
+    min-height:230px;
+    display:flex;flex-direction:column;
+  }
+  /* dog-ear */
+  .sp-card::after{
+    content:"";position:absolute;right:0;top:0;width:26px;height:26px;
+    background:linear-gradient(225deg,var(--lantern-2) 0 50%,transparent 50%);
+    border-bottom-left-radius:6px;
+  }
+  .sp-card .tag{
+    display:inline-block;font-size:9px;letter-spacing:2.5px;text-transform:uppercase;font-weight:700;
+    padding:5px 10px;border-radius:999px;margin-bottom:14px;
+    background:var(--deep);color:var(--hook);align-self:flex-start;
+    font-family:"Trebuchet MS","Segoe UI",system-ui,sans-serif;
+  }
+  .sp-card h4{
+    font-size:20px;line-height:1.25;color:var(--deep-2);margin-bottom:4px;font-weight:600;letter-spacing:-.2px;
+  }
+  .sp-card .latin{font-size:11px;color:rgba(14,42,71,.55);font-style:italic;margin-bottom:10px;}
+  .sp-card p{font-size:13px;color:rgba(14,42,71,.75);font-family:"Trebuchet MS","Segoe UI",system-ui,sans-serif;line-height:1.55;}
+  .sp-card .sp-fish{
+    margin-top:auto;padding-top:16px;
+    display:flex;align-items:center;gap:10px;
+  }
+  .sp-fish .body{
+    width:44px;height:20px;position:relative;
+    background:linear-gradient(180deg,var(--mid) 0%,var(--deep) 100%);
+    border-radius:50% 25% 25% 50% / 60% 50% 50% 60%;
+  }
+  .sp-card.bass .sp-fish .body{background:linear-gradient(180deg,#4a7c4e 0%,#2a5030 100%);}
+  .sp-card.trout .sp-fish .body{background:linear-gradient(180deg,#c98a5b 0%,#7a4a2c 100%);}
+  .sp-card.pike .sp-fish .body{background:linear-gradient(180deg,#5a7048 0%,#33422a 100%);}
+  .sp-card.carp .sp-fish .body{background:linear-gradient(180deg,#c4a45a 0%,#7d6832 100%);}
+  .sp-fish .body::before{
+    content:"";position:absolute;right:-8px;top:50%;transform:translateY(-50%);
+    width:0;height:0;
+    border-top:10px solid transparent;border-bottom:10px solid transparent;
+  }
+  .sp-card.bass .sp-fish .body::before{border-left:9px solid #2a5030;}
+  .sp-card.trout .sp-fish .body::before{border-left:9px solid #7a4a2c;}
+  .sp-card.pike .sp-fish .body::before{border-left:9px solid #33422a;}
+  .sp-card.carp .sp-fish .body::before{border-left:9px solid #7d6832;}
+  .sp-fish .body::after{
+    content:"";position:absolute;left:6px;top:5px;
+    width:4px;height:4px;border-radius:50%;background:var(--lantern);
+  }
+  .sp-fish .meta{font-size:11px;color:rgba(14,42,71,.6);letter-spacing:1.5px;text-transform:uppercase;font-weight:700;font-family:"Trebuchet MS","Segoe UI",system-ui,sans-serif;}
+
+  /* ====== TIMELINE ====== */
+  .moments{
+    background:var(--deep-2);
+    border-top:1px solid var(--line);border-bottom:1px solid var(--line);
+    position:relative;
+  }
+  .moments-inner{position:relative;z-index:1;}
+  .timeline{
+    position:relative;margin-top:40px;
+    padding-left:44px;
+  }
+  .timeline::before{
+    content:"";position:absolute;left:14px;top:8px;bottom:8px;width:3px;
+    background:linear-gradient(180deg,var(--sky) 0%,var(--mid) 50%,var(--hook) 100%);
+    border-radius:3px;box-shadow:0 0 12px rgba(142,207,242,.3);
+  }
+  .tl-item{
+    position:relative;padding:16px 22px;background:var(--card);border-radius:14px;
+    margin-bottom:14px;
+    box-shadow:0 8px 18px rgba(0,0,0,.35),inset 0 0 0 1px var(--line);
+    display:flex;gap:16px;align-items:flex-start;
+  }
+  .tl-item::before{
+    content:"";position:absolute;left:-34px;top:24px;
+    width:14px;height:14px;border-radius:50%;background:var(--deep-2);
+    border:3px solid var(--sky);
+    box-shadow:0 0 12px rgba(142,207,242,.5);
+  }
+  .tl-item.gold::before{border-color:var(--hook);box-shadow:0 0 12px rgba(244,197,66,.6);}
+  .tl-item.mid::before{border-color:var(--mid-2);}
+  .tl-item .tl-time{
+    font-size:11px;letter-spacing:2px;color:var(--ink-soft);text-transform:uppercase;font-weight:700;
+    min-width:74px;padding-top:2px;
+    font-family:"Trebuchet MS","Segoe UI",system-ui,sans-serif;
+  }
+  .tl-item .tl-body h5{
+    font-size:16px;color:var(--off);margin-bottom:4px;font-weight:600;letter-spacing:-.2px;
+  }
+  .tl-item .tl-body p{font-size:13px;color:var(--ink-soft);font-family:"Trebuchet MS","Segoe UI",system-ui,sans-serif;line-height:1.55;}
+  @media(max-width:520px){
+    .tl-item{flex-direction:column;gap:4px;}
+    .tl-item .tl-time{min-width:auto;}
+  }
+
+  /* ====== ABOUT ====== */
+  .about{
+    background:linear-gradient(180deg,var(--deep) 0%,var(--mid) 100%);
+    position:relative;overflow:hidden;
+  }
+  .about::before{
+    content:"";position:absolute;inset:0;pointer-events:none;opacity:.6;
+    background:
+      radial-gradient(ellipse at 90% 10%, rgba(244,197,66,.10), transparent 55%),
+      radial-gradient(ellipse at 10% 90%, rgba(142,207,242,.10), transparent 55%);
+  }
+  .about-inner{
+    position:relative;z-index:1;
+    display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:center;
+  }
+  @media(max-width:900px){.about-inner{grid-template-columns:1fr;gap:48px;}}
+  .about h2{color:var(--off);}
+  .about p{color:var(--mist);font-size:16px;margin-bottom:14px;max-width:520px;font-family:"Trebuchet MS","Segoe UI",system-ui,sans-serif;line-height:1.75;}
+  .values{
+    display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-top:28px;
+  }
+  .value{
+    background:rgba(10,27,46,.5);border-radius:12px;padding:14px 16px;
+    border:1px solid var(--line);backdrop-filter:blur(6px);
+  }
+  .value .v-t{font-size:13px;color:var(--hook);font-weight:700;margin-bottom:4px;letter-spacing:.5px;font-family:"Trebuchet MS","Segoe UI",system-ui,sans-serif;}
+  .value .v-s{font-size:12px;color:var(--mist);font-family:"Trebuchet MS","Segoe UI",system-ui,sans-serif;}
+
+  /* stacked catch cards illustration */
+  .stack{
+    position:relative;min-height:380px;display:flex;justify-content:center;align-items:center;
+  }
+  .mini{
+    position:absolute;width:220px;height:250px;border-radius:16px;
+    background:linear-gradient(180deg,var(--lantern) 0%,var(--lantern-2) 100%);
+    color:var(--deep-2);
+    box-shadow:0 25px 40px rgba(0,0,0,.45),inset 0 0 0 1px rgba(244,197,66,.35);
+    padding:16px;
+    display:flex;flex-direction:column;
+  }
+  .mini .m-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;}
+  .mini .m-day{font-size:9px;letter-spacing:1.8px;color:rgba(14,42,71,.55);text-transform:uppercase;font-weight:700;font-family:"Trebuchet MS","Segoe UI",system-ui,sans-serif;}
+  .mini .m-tag{font-size:9px;letter-spacing:1.5px;padding:3px 8px;background:var(--deep);color:var(--hook);border-radius:999px;font-weight:700;text-transform:uppercase;font-family:"Trebuchet MS","Segoe UI",system-ui,sans-serif;}
+  .mini .m-title{font-size:17px;font-weight:600;margin-bottom:4px;color:var(--deep-2);}
+  .mini .m-sub{font-size:10px;color:rgba(14,42,71,.55);font-style:italic;margin-bottom:12px;}
+  .mini .m-fish{
+    flex:1;border-radius:10px;
+    background:linear-gradient(180deg,rgba(30,74,122,.10),rgba(30,74,122,.02));
+    position:relative;overflow:hidden;
+  }
+  .mini .m-fish::before{
+    content:"";position:absolute;left:24px;top:50%;transform:translateY(-50%);
+    width:110px;height:30px;
+    background:linear-gradient(180deg,var(--mid) 0%,var(--deep) 100%);
+    border-radius:50% 30% 30% 50% / 60% 50% 50% 60%;
+  }
+  .mini .m-fish::after{
+    content:"";position:absolute;left:130px;top:50%;transform:translateY(-50%);
+    width:0;height:0;
+    border-top:18px solid transparent;border-bottom:18px solid transparent;
+    border-left:22px solid var(--deep);
+  }
+  .mini .m-foot{font-size:10px;color:rgba(14,42,71,.6);margin-top:10px;font-family:"Trebuchet MS","Segoe UI",system-ui,sans-serif;letter-spacing:1px;text-transform:uppercase;font-weight:700;}
+  .mini.a{transform:rotate(-8deg) translate(-70px,-24px);}
+  .mini.b{transform:rotate(2deg) translate(0,12px);z-index:2;}
+  .mini.c{transform:rotate(8deg) translate(70px,-30px);}
+  .mini.b .m-fish::before{background:linear-gradient(180deg,#4a7c4e 0%,#2a5030 100%);}
+  .mini.b .m-fish::after{border-left-color:#2a5030;}
+  .mini.c .m-fish::before{background:linear-gradient(180deg,#c98a5b 0%,#7a4a2c 100%);}
+  .mini.c .m-fish::after{border-left-color:#7a4a2c;}
+  @media(max-width:520px){
+    .mini{width:170px;height:200px;padding:12px;}
+    .mini.a{transform:rotate(-6deg) translate(-42px,-14px);}
+    .mini.c{transform:rotate(6deg) translate(42px,-14px);}
+    .mini .m-title{font-size:14px;}
+  }
+
+  /* ====== FOOTER ====== */
+  footer{
+    background:var(--deep-2);color:var(--mist);padding:60px 0 30px;position:relative;overflow:hidden;
+    border-top:1px solid var(--line);
+  }
+  footer::before{
+    content:"";position:absolute;inset:0;opacity:.4;pointer-events:none;
+    background:
+      radial-gradient(ellipse at 50% 0%, rgba(244,197,66,.08), transparent 55%);
+  }
+  .foot-grid{
+    display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:36px;position:relative;z-index:1;
+    margin-bottom:36px;
+  }
+  @media(max-width:720px){.foot-grid{grid-template-columns:1fr;gap:26px;}}
+  .foot-brand{
+    display:flex;align-items:center;gap:12px;margin-bottom:16px;
+  }
+  .foot-brand .brand-logo{width:46px;height:46px;}
+  .foot-brand .b-name{font-size:22px;font-weight:600;letter-spacing:.8px;color:var(--off);}
+  .foot-copy p{color:rgba(240,246,251,.65);font-size:14px;max-width:340px;line-height:1.65;font-family:"Trebuchet MS","Segoe UI",system-ui,sans-serif;}
+  .foot-col h6{
+    font-size:11px;letter-spacing:2.5px;text-transform:uppercase;color:var(--hook);margin-bottom:16px;font-weight:700;
+    font-family:"Trebuchet MS","Segoe UI",system-ui,sans-serif;
+  }
+  .foot-col ul{list-style:none;}
+  .foot-col li{margin-bottom:9px;color:rgba(240,246,251,.75);font-size:14px;font-family:"Trebuchet MS","Segoe UI",system-ui,sans-serif;}
+  .foot-bar{
+    position:relative;z-index:1;
+    padding-top:22px;border-top:1px solid rgba(240,246,251,.10);
+    display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;
+    font-size:12px;color:rgba(240,246,251,.55);letter-spacing:.5px;
+    font-family:"Trebuchet MS","Segoe UI",system-ui,sans-serif;
+  }
+  .foot-bar .tag{color:var(--hook);letter-spacing:2px;text-transform:uppercase;font-weight:700;font-size:11px;}
+
+</style>
+</head>
+<body>
+
+<!-- ============== NAV ============== -->
+<nav>
+  <div class="navbar">
+    <div class="brand">
+      <img src="logo.png" alt="" class="brand-logo">
+      <div class="b-word">
+        <span class="b-top">Fish Diary</span>
+        <span class="b-sub">Angler's Almanac</span>
+      </div>
+    </div>
+    <div class="navlinks">
+      <a href="#features">Features</a>
+      <a href="#species">Species</a>
+      <a href="#trips">Trips</a>
+      <a href="#about">About</a>
+    </div>
+  </div>
+</nav>
+
+<!-- ============== HERO ============== -->
+<header class="hero wave-bg">
+  <span class="bubble b1"></span>
+  <span class="bubble b2"></span>
+  <span class="bubble b3"></span>
+  <span class="bubble b4"></span>
+  <span class="bubble b5"></span>
+  <div class="wrap">
+    <div class="hero-grid">
+      <div>
+        <span class="eyebrow">Angler's diary</span>
+        <h1>Every catch. Every trip. <span class="under"><em>Offline.</em></span></h1>
+        <p class="lead">
+          Fish Diary is a quiet almanac for the water. Log your catches with weight and length,
+          plan your trips, browse a hand-picked bait catalogue, study 60+ species, and watch a
+          season take shape in charts that make sense to fishermen &mdash; not analysts.
+        </p>
+        <div class="cta-row">
+          <a class="cta" href="#features">Open the tackle box <span class="arrow">&rarr;</span></a>
+          <a class="cta ghost" href="#about">Our story</a>
+        </div>
+        <div class="stat-row">
+          <div class="stat"><div class="k">Species</div><div class="v">60+</div></div>
+          <div class="stat"><div class="k">Baits documented</div><div class="v">40+</div></div>
+          <div class="stat"><div class="k">Trips logged</div><div class="v">&infin;</div></div>
+        </div>
+      </div>
+
+      <div class="catch-stage">
+        <div class="glow"></div>
+
+        <!-- floating weight trend card -->
+        <div class="float-card trend">
+          <div class="k">Season &middot; avg weight</div>
+          <div class="v">2.4 kg <span>&uarr; 0.6</span></div>
+          <div class="spark-bars">
+            <span style="height:35%"></span>
+            <span style="height:48%"></span>
+            <span style="height:42%"></span>
+            <span style="height:60%"></span>
+            <span style="height:55%"></span>
+            <span style="height:72%"></span>
+            <span style="height:66%"></span>
+            <span style="height:85%"></span>
+            <span style="height:78%"></span>
+          </div>
+        </div>
+
+        <!-- floating bait tip card -->
+        <div class="float-card bait">
+          <div class="lbl">Bait tip</div>
+          <div class="tx">Try a chartreuse spinner at first light &mdash; the low sun does the work for you.</div>
+        </div>
+
+        <!-- main catch card -->
+        <div class="catch-card">
+          <div class="cc-head">
+            <span class="day">Sat &middot; Oct 12</span>
+            <span class="chip">Kept</span>
+          </div>
+          <div class="cc-species">Largemouth Bass</div>
+          <div class="cc-latin">Micropterus salmoides</div>
+
+          <div class="cc-fish">
+            <span class="cc-eye"></span>
+            <div class="cc-hook"></div>
+          </div>
+
+          <div class="cc-stats">
+            <div class="cc-st"><div class="k">Weight</div><div class="v">2.4 kg</div></div>
+            <div class="cc-st"><div class="k">Length</div><div class="v">46 cm</div></div>
+            <div class="cc-st"><div class="k">Depth</div><div class="v">3.5 m</div></div>
+          </div>
+          <div class="cc-meta">
+            <div class="loc">Willow Cove &middot; NE bank</div>
+            <div class="row-ico">
+              <span>&#9728;</span>
+              <span>&#127788;</span>
+              <span>&#127777;</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- ============== FEATURES ============== -->
+<section class="features" id="features">
+  <div class="wrap">
+    <span class="kicker">The tackle box</span>
+    <h2>Six quiet tools for a <em>proper</em> fishing log.</h2>
+    <p class="section-lead">
+      Fish Diary is deliberately small. Each module does one thing, saves it to your phone,
+      and never asks for a login. Bring it to the boat, the bank, or the ice.
+    </p>
+
+    <div class="feat-grid">
+      <div class="feat">
+        <div class="ficon"><div class="ic-hook"></div></div>
+        <h3>Log catches</h3>
+        <p>Weight, length, depth, location, bait, weather &mdash; captured in seconds while the memory is fresh.</p>
+      </div>
+      <div class="feat">
+        <div class="ficon"><div class="ic-rod"></div></div>
+        <h3>Trip planner</h3>
+        <p>Draft a trip, tag the water, note the conditions, and close it out with a summary you'll want to reread.</p>
+      </div>
+      <div class="feat">
+        <div class="ficon"><div class="ic-tackle"></div></div>
+        <h3>Bait catalogue</h3>
+        <p>40+ baits with details, best-use notes, and a way to record which ones actually worked for you.</p>
+      </div>
+      <div class="feat">
+        <div class="ficon"><div class="ic-fish"></div></div>
+        <h3>Species guide</h3>
+        <p>A curated field guide to 60+ freshwater and inshore species with habitats, size ranges, and behaviour.</p>
+      </div>
+      <div class="feat">
+        <div class="ficon"><div class="ic-chart"><span></span></div></div>
+        <h3>Stats &amp; trends</h3>
+        <p>Small, honest charts. Season averages, best months, best baits, and where the biggest ones actually came from.</p>
+      </div>
+      <div class="feat">
+        <div class="ficon"><div class="ic-waves"></div></div>
+        <h3>Offline dashboard</h3>
+        <p>Everything you need at a glance, working with no signal, no accounts, and nothing in the way.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============== SPECIES ============== -->
+<section class="species" id="species">
+  <div class="wrap species-inner">
+    <span class="kicker">From the field guide</span>
+    <h2>A little wonder for every <em>wet-line day</em>.</h2>
+    <p class="section-lead">
+      A handful of the species living inside Fish Diary. Each entry keeps its habits, season, common baits, and the
+      quiet notes that turn a guess into a plan.
+    </p>
+
+    <div class="sp-grid">
+      <div class="sp-card bass">
+        <span class="tag">Bass</span>
+        <h4>Largemouth Bass</h4>
+        <div class="latin">Micropterus salmoides</div>
+        <p>Ambush hunter of weed lines and dock shadows. Loves a soft-plastic worm crawled slowly along the bottom.</p>
+        <div class="sp-fish">
+          <div class="body"></div>
+          <div class="meta">Warm water</div>
+        </div>
+      </div>
+      <div class="sp-card trout">
+        <span class="tag">Trout</span>
+        <h4>Brown Trout</h4>
+        <div class="latin">Salmo trutta</div>
+        <p>Cold, clean rivers and lake tailouts. Rises to a well-drifted dry fly at dusk &mdash; take the softer water first.</p>
+        <div class="sp-fish">
+          <div class="body"></div>
+          <div class="meta">Cold water</div>
+        </div>
+      </div>
+      <div class="sp-card pike">
+        <span class="tag">Pike</span>
+        <h4>Northern Pike</h4>
+        <div class="latin">Esox lucius</div>
+        <p>Lie-in-wait predator. A slow figure-eight at the boat side turns more followers than the whole retrieve.</p>
+        <div class="sp-fish">
+          <div class="body"></div>
+          <div class="meta">Weedy shallows</div>
+        </div>
+      </div>
+      <div class="sp-card carp">
+        <span class="tag">Carp</span>
+        <h4>Common Carp</h4>
+        <div class="latin">Cyprinus carpio</div>
+        <p>Patient game on still water. Prebait a swim, watch the surface, and let the rod tip do the talking.</p>
+        <div class="sp-fish">
+          <div class="body"></div>
+          <div class="meta">Still water</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============== TRIP TIMELINE ============== -->
+<section class="moments ripple-bg" id="trips">
+  <div class="wrap moments-inner">
+    <span class="kicker">A trip, from dawn</span>
+    <h2>A quiet Saturday on <em>Willow Cove</em>.</h2>
+    <p class="section-lead">
+      This is what a fishing day looks like inside Fish Diary &mdash; nothing dramatic, just the little moments
+      that make a season worth remembering.
+    </p>
+
+    <div class="timeline">
+      <div class="tl-item">
+        <div class="tl-time">05:42</div>
+        <div class="tl-body">
+          <h5>Launched at Willow Cove &middot; NE bank</h5>
+          <p>Water 14&deg;C, light chop, thin mist off the reeds. New trip started with a clean slate.</p>
+        </div>
+      </div>
+      <div class="tl-item gold">
+        <div class="tl-time">06:18</div>
+        <div class="tl-body">
+          <h5>Catch logged &middot; Largemouth Bass, 2.4 kg</h5>
+          <p>Chartreuse spinnerbait, 3.5 m off the drop-off. First light, first hit.</p>
+        </div>
+      </div>
+      <div class="tl-item mid">
+        <div class="tl-time">08:30</div>
+        <div class="tl-body">
+          <h5>Bait swap noted in the catalogue</h5>
+          <p>Sun climbed, switched to a green pumpkin worm. Two follows, one soft take.</p>
+        </div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-time">11:15</div>
+        <div class="tl-body">
+          <h5>Catch logged &middot; Pike, 3.1 kg</h5>
+          <p>Weed edge on the west shore. Figure-eight at the boat &mdash; classic hit.</p>
+        </div>
+      </div>
+      <div class="tl-item gold">
+        <div class="tl-time">16:40</div>
+        <div class="tl-body">
+          <h5>Trip closed &middot; season stats updated</h5>
+          <p>Two kept, three released. Average weight for the month is up 0.6 kg on the sparkline.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============== ABOUT ============== -->
+<section class="about" id="about">
+  <div class="wrap">
+    <div class="about-inner">
+      <div>
+        <span class="kicker">Our manifesto</span>
+        <h2>The water deserves a <em>proper</em> logbook.</h2>
+        <p>
+          Fish Diary started as a wet notebook that lived in a tackle bag until it fell apart in the rain. We wanted
+          a place to keep the catches, the trips, the baits that worked, the ones that never did &mdash; without ads,
+          without an account, and without giving anyone a cut of a quiet Saturday.
+        </p>
+        <p>
+          So we built one. It works offline on the boat and on the bank. It saves to your phone. It respects the fish,
+          the water, and the person holding the rod. When you look back in a year, everything will still be there,
+          waiting quietly on the shelf.
+        </p>
+
+        <div class="values">
+          <div class="value">
+            <div class="v-t">Offline-first</div>
+            <div class="v-s">No signal at the boat ramp? Doesn't matter.</div>
+          </div>
+          <div class="value">
+            <div class="v-t">No ads, ever</div>
+            <div class="v-s">Not now, not later, not for a &ldquo;pro tier&rdquo;.</div>
+          </div>
+          <div class="value">
+            <div class="v-t">No accounts</div>
+            <div class="v-s">Nothing to sign up for. Nothing to lose.</div>
+          </div>
+          <div class="value">
+            <div class="v-t">Respectful of water</div>
+            <div class="v-s">Catch-and-release friendly by default.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="stack">
+        <div class="mini a">
+          <div class="m-head"><span class="m-day">Sep 18</span><span class="m-tag">Kept</span></div>
+          <div class="m-title">Northern Pike</div>
+          <div class="m-sub">Esox lucius</div>
+          <div class="m-fish"></div>
+          <div class="m-foot">3.1 kg &middot; Willow Cove</div>
+        </div>
+        <div class="mini b">
+          <div class="m-head"><span class="m-day">Oct 12</span><span class="m-tag">Kept</span></div>
+          <div class="m-title">Largemouth Bass</div>
+          <div class="m-sub">Micropterus salmoides</div>
+          <div class="m-fish"></div>
+          <div class="m-foot">2.4 kg &middot; NE bank</div>
+        </div>
+        <div class="mini c">
+          <div class="m-head"><span class="m-day">Oct 20</span><span class="m-tag">Released</span></div>
+          <div class="m-title">Brown Trout</div>
+          <div class="m-sub">Salmo trutta</div>
+          <div class="m-fish"></div>
+          <div class="m-foot">1.2 kg &middot; Otter Run</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============== FOOTER ============== -->
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div class="foot-copy">
+        <div class="foot-brand">
+          <img src="logo.png" alt="" class="brand-logo">
+          <div class="b-name">Fish Diary</div>
+        </div>
+        <p>An angler's almanac. Handmade for the people who keep score with a notebook, not a leaderboard.</p>
+      </div>
+      <div class="foot-col">
+        <h6>The app</h6>
+        <ul>
+          <li>Catches &amp; trips</li>
+          <li>Bait catalogue</li>
+          <li>Species guide</li>
+          <li>Season stats</li>
+        </ul>
+      </div>
+      <div class="foot-col">
+        <h6>Values</h6>
+        <ul>
+          <li>Offline-first</li>
+          <li>No accounts</li>
+          <li>No ads</li>
+          <li>Respectful of water</li>
+        </ul>
+      </div>
+    </div>
+    <div class="foot-bar">
+      <div>&copy; Fish Diary. Handmade for quiet water.</div>
+      <div class="tag">Angler's Almanac</div>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>
